@@ -17,7 +17,7 @@ import pandas as pd
 
 import config as C
 from chord_cleaning import (INVALID_CHORDS, build_chord_vocabulary, clean_chord_sequences,
-                            collapse_consecutive_repeats, find_unknown_chords,
+                            collapse_consecutive_repeats, find_suspicious_labels, find_unknown_chords,
                             remove_empty_or_short_progressions, remove_invalid_chord_progressions,
                             save_vocabulary)
 from chord_utils import split_chord
@@ -60,6 +60,9 @@ def main(raw=C.RAW):
                     source_column=SEQ, version=C.VOCAB_VERSION)
     cid = {c: i for i, c in enumerate(vocab)}
     report["vocabulary_size"] = len(vocab)
+    report["suspicious_vocabulary_labels"] = find_suspicious_labels(vocab)
+    if report["suspicious_vocabulary_labels"]:
+        print("WARNING: labels outside the cleaned-label grammar:", report["suspicious_vocabulary_labels"])
     report["unknown_chord_tokens"] = {sp: int(sum(find_unknown_chords(df[df.split == sp], vocab, SEQ).values()))
                                       for sp in ("train", "val", "test")}
 
@@ -90,7 +93,7 @@ def main(raw=C.RAW):
             T[a, b] += 1
     np.savez(C.PROC / "transition_matrix.npz", counts=T, start=start, chords=np.array(vocab))
     json.dump(report, open(C.PROC / "cleaning_report.json", "w", encoding="utf-8"), indent=1)
-    print(json.dumps({k: v for k, v in report.items() if k != "invalid_labels"}, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k not in ("invalid_labels",)}, indent=1))
 
 
 if __name__ == "__main__":

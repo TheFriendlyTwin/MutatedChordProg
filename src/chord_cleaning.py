@@ -45,6 +45,11 @@ _GUARDED_REPLACEMENTS = {"11s": r"11s(?!us)"}
 
 INVALID_CHORDS = {"sC"}
 
+# CHANGED: only <START> is kept. The models need a start-of-sequence context to predict the first chord.
+# <PAD> (fixed-length sequences), <END> (fixed-length generation) and <UNK> (windows with unknown chords are
+# removed) are not used; they were only needed for the dropped RLHF pipeline.
+SPECIAL_TOKENS = ["<START>"]
+
 
 # Enharmonic roots are standardised from flats to sharps.
 # This reduces vocabulary fragmentation while preserving pitch class.
@@ -162,8 +167,10 @@ def normalize_chord_label(chord: str) -> str:
     )
 
 
-    # Replace a standalone "min" quality with "m", without damaging "dim".
-    chord = re.sub(r"(?<!di)min(?![a-zA-Z])", "m", chord)
+    # Replace the "min" quality prefix with "m" (Amin7 -> Am7, Aminadd9 -> Amadd9, Aminmaj7 -> Ammaj7).
+    # FIX: the original rule (?![a-zA-Z]) skipped min followed by a letter (minadd9, minmaj7, minadd13 ...),
+    # which left both "min..." and "m..." spellings in the vocabulary. "dim" never matches (root + "min").
+    chord = re.sub(r"^([A-G][#bs]?)min", r"\1m", chord)
 
 
     # Standardise enharmonic flat roots to sharp roots.
@@ -343,11 +350,8 @@ def create_model_vocabulary(
     include_special_tokens: bool = True,
 ) -> list[str]:
     """Create the model vocabulary by adding special tokens before chord tokens."""
-    special_tokens = ["<PAD>", "<START>", "<END>", "<UNK>"]
-
-
     if include_special_tokens:
-        return special_tokens + list(chord_vocabulary)
+        return list(SPECIAL_TOKENS) + list(chord_vocabulary)
 
 
     return list(chord_vocabulary)
@@ -389,12 +393,7 @@ def save_vocabulary(
         "source_column": source_column,
         "min_chord_frequency": min_frequency,
         "enharmonic_standardisation": enharmonic_standardisation,
-        "special_tokens": {
-            "<PAD>": chord_to_id["<PAD>"],
-            "<START>": chord_to_id["<START>"],
-            "<END>": chord_to_id["<END>"],
-            "<UNK>": chord_to_id["<UNK>"],
-        },
+        "special_tokens": {token: chord_to_id[token] for token in SPECIAL_TOKENS},
         "chord_to_id": chord_to_id,
         "id_to_chord": {str(k): v for k, v in id_to_chord.items()},
         "chord_frequencies": {
@@ -406,6 +405,20 @@ def save_vocabulary(
 
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(vocabulary_data, file, ensure_ascii=False, indent=2)
+
+
+
+# ADDED: strict grammar for a cleaned chord label. Anything else is reported as suspicious.
+_CLEAN_LABEL_RE = re.compile(
+    r"^[A-G]#?"
+    r"(?:mmaj|maj|m|dim|aug|sus2|sus4|add\d+|no3|[#b]\d+|\d+|\(|\))*$"
+)
+
+
+def find_suspicious_labels(vocabulary: Iterable[str]) -> list[str]:
+    """Return vocabulary labels that do not match the cleaned-label grammar
+    (e.g. leftover 'min', flat/'s' roots, slash chords, truncated alterations such as '13b')."""
+    return sorted(chord for chord in vocabulary if not _CLEAN_LABEL_RE.match(chord))
 
 
 

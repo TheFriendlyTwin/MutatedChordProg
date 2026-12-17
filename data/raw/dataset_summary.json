@@ -1,0 +1,101 @@
+{
+ "file": "C:\\Users\\mafal\\Documents\\MSc Data Science\\2nd Year\\Thesis\\Practice\\MutatedChordProg\\data\\raw\\chordonomicon.csv",
+ "rows_in_file": 679807,
+ "rows_with_chords": 679807,
+ "duplicate_ids": 0,
+ "columns": [
+  "id",
+  "chords",
+  "release_date",
+  "genres",
+  "decade",
+  "rock_genre",
+  "artist_id",
+  "main_genre",
+  "spotify_song_id",
+  "spotify_artist_id"
+ ],
+ "unexpected_columns": [],
+ "chords_per_song": {
+  "mean": 76.48440513263323,
+  "median": 71.0,
+  "min": 1,
+  "max": 2549
+ },
+ "songs_with_section_tags": 397580,
+ "unique_chord_tokens": 4314,
+ "parseable_chord_share_first_2000_songs": 1.0,
+ "top_chords": [
+  [
+   "G",
+   219731
+  ],
+  [
+   "C",
+   179543
+  ],
+  [
+   "D",
+   169056
+  ],
+  [
+   "A",
+   126918
+  ],
+  [
+   "F",
+   103586
+  ],
+  [
+   "E",
+   84633
+  ],
+  [
+   "Amin",
+   84178
+  ],
+  [
+   "Emin",
+   81754
+  ],
+  [
+   "Bmin",
+   43686
+  ],
+  [
+   "B",
+   41539
+  ]
+ ],
+ "main_genre_counts": {
+  "pop": 85185,
+  "rock": 67238,
+  "country": 53306,
+  "alternative": 47252,
+  "pop rock": 39557,
+  "punk": 16066,
+  "metal": 11315,
+  "rap": 11186,
+  "soul": 7350,
+  "jazz": 7001,
+  "reggae": 3841,
+  "electronic": 2814
+ },
+ "decade_counts": {
+  "1890.0": 28,
+  "1900.0": 5,
+  "1910.0": 2,
+  "1920.0": 49,
+  "1930.0": 83,
+  "1940.0": 148,
+  "1950.0": 1748,
+  "1960.0": 9488,
+  "1970.0": 16110,
+  "1980.0": 19411,
+  "1990.0": 42474,
+  "2000.0": 93549,
+  "2010.0": 185492,
+  "2020.0": 53594
+ },
+ "source": "huggingface_hub:chordonomicon_v2.csv"
+}

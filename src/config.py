@@ -10,7 +10,9 @@ AUDIO = ROOT / "data" / "audio"
 
 SEQ_LEN = 8
 STRIDE = 4
-MIN_CHORD_COUNT = 50
+MIN_CHORD_COUNT = 50          # minimum frequency in the TRAINING split to enter the vocabulary
+MAX_WINDOWS = {"train": None, "val": None, "test": None}  # e.g. {"train": 300_000, "val": 20_000, "test": 20_000}
+VOCAB_VERSION = "1.0.0"
 SPLIT = (0.8, 0.1, 0.1)
 SEED = 42
 NGRAM = 4

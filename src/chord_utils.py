@@ -4,7 +4,8 @@ from functools import lru_cache
 from itertools import combinations
 
 NOTE_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-ROOT_RE = re.compile(r"^([A-G])([#b]?)(.*)$")
+# Chordonomicon writes sharps as "s" (e.g. "Fs7" = F#7) and minor as "min"; "sus" must not be read as a sharp.
+ROOT_RE = re.compile(r"^([A-G])(#|b|s(?!us)|)(.*)$")
 
 # Interval-class weights for the dissonance score (state these in the thesis).
 IC_WEIGHTS = {1: 1.0, 6: 0.5, 2: 0.25}
@@ -23,15 +24,23 @@ def split_chord(token):
     if not m:
         return None
     letter, acc, rest = m.groups()
-    pc = NOTE_PC[letter] + (1 if acc == "#" else -1 if acc == "b" else 0)
+    pc = NOTE_PC[letter] + (1 if acc in ("#", "s") else -1 if acc == "b" else 0)
     return pc % 12, normalise_quality(rest.split("/")[0])
+
+
+ALT_INTERVAL = {("b", "9"): 1, ("#", "9"): 3, ("#", "11"): 6, ("b", "13"): 8, ("b", "11"): 4, ("#", "13"): 10}
 
 
 @lru_cache(maxsize=None)
 def quality_intervals(q):
-    """Pitch-class intervals above the root for a chord-quality string."""
+    """Pitch-class intervals above the root for a (cleaned) chord-quality string.
+    Handles alterations such as 7b9, maj9#11, m11(b13) and 'no3'."""
     adds = re.findall(r"add(\d+)", q)
     base = re.sub(r"add\d+", "", q)
+    no3 = "no3" in base
+    base = base.replace("no3", "")
+    alts = re.findall(r"([#b])(5|9|11|13)", base)
+    base = re.sub(r"[#b](?:5|9|11|13)", "", base)
     s = {0}
     minor = base.startswith("m") and not base.startswith("maj")
     dim = "dim" in base
@@ -45,9 +54,9 @@ def quality_intervals(q):
         s.add(3 if (minor or dim) else 4)
     if base == "5":
         s.add(7)
-    elif dim or "b5" in base:
+    elif dim or ("b", "5") in alts:
         s.add(6)
-    elif "aug" in base or "#5" in base:
+    elif "aug" in base or ("#", "5") in alts:
         s.add(8)
     else:
         s.add(7)
@@ -69,6 +78,11 @@ def quality_intervals(q):
     for a in adds:
         if a in ADD_INTERVAL:
             s.add(ADD_INTERVAL[a])
+    for acc, num in alts:
+        if (acc, num) in ALT_INTERVAL:
+            s.add(ALT_INTERVAL[(acc, num)])
+    if no3:
+        s.discard(3); s.discard(4)
     return frozenset(s)
 
 

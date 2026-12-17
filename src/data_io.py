@@ -3,10 +3,17 @@ import numpy as np
 import pandas as pd
 import config as C
 
+SPECIAL_TOKENS = ("<PAD>", "<START>", "<END>", "<UNK>")
+
 
 def load_vocab():
-    v = json.load(open(C.PROC / "chord_vocabulary.json"))
-    chords = v["chords"]
+    """Returns (chords, chord_to_index). Indices are chord-only (0..V-1): the special tokens stored in
+    chord_vocabulary.json are not used by the models, which add their own start token with id V."""
+    v = json.load(open(C.PROC / "chord_vocabulary.json", encoding="utf-8"))
+    if "chord_to_id" in v:
+        chords = [c for c, _ in sorted(v["chord_to_id"].items(), key=lambda kv: kv[1]) if c not in SPECIAL_TOKENS]
+    else:  # old format
+        chords = v["chords"]
     return chords, {c: i for i, c in enumerate(chords)}
 
 

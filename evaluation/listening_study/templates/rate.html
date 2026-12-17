@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chord progression listening study</title>
+<script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.5.0"></script>
+<style>body{font-family:sans-serif;max-width:640px;margin:2em auto}label{display:block;margin:.6em 0}</style></head>
+<body>
+{% if choices %}
+  <h2>Which sounds more coherent?</h2>
+  <form method="post">
+  {% for p in pairs %}
+    <h3>Pair {{ loop.index }}</h3>
+    <p>A: <midi-player src="{{ url_for('static', filename='audio/' + p.A) }}"></midi-player></p>
+    <p>B: <midi-player src="{{ url_for('static', filename='audio/' + p.B) }}"></midi-player></p>
+    <label><input type="radio" name="pair{{ p.pair }}" value="{{ p.A_is }}" required> A</label>
+    <label><input type="radio" name="pair{{ p.pair }}" value="{{ p.B_is }}"> B</label>
+  {% endfor %}
+  <button>Submit</button></form>
+{% elif item is none %}
+  <h2>Listening study</h2>
+  <p>You will hear {{ total }} short chord progressions. Rate each from 1 (low) to 5 (high). Listen as often as you like.</p>
+  <a href="{{ url_for('item') }}">Start</a>
+{% else %}
+  <h3>Item {{ idx }} / {{ total }}</h3>
+  <midi-player src="{{ url_for('static', filename='audio/' + audio) }}"></midi-player>
+  <form method="post">
+  {% set labels = {'overall': 'How much do you like this progression?', 'coherence': 'How musically coherent or smooth does it sound?', 'interesting': 'How interesting or surprising is it?', 'naturalness': 'How natural does it sound? (optional)'} %}
+  {% for d in dims %}
+    <p><b>{{ labels[d] }}</b></p>
+    {% for v in range(1, 6) %}<label style="display:inline;margin-right:1em"><input type="radio" name="{{ d }}" value="{{ v }}" {{ 'required' if d != 'naturalness' }}> {{ v }}</label>{% endfor %}
+  {% endfor %}
+  <p><button>Next</button></p></form>
+{% endif %}
+</body></html>

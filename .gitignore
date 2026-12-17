@@ -1,0 +1,72 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# ---------- Secrets and local config ----------
+.env
+*.env
+secrets.*
+*.key
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---------- Raw dataset (download with src/load_chordonomicon.py) ----------
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/dataset_summary.json
+
+# ---------- Large processed data (regenerate with src/data_preparation.py) ----------
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/chord_vocabulary.json
+!data/processed/thresholds.json
+
+# ---------- Rendered audio ----------
+data/audio/*
+!data/audio/.gitkeep
+*.mid
+*.midi
+*.wav
+*.mp3
+*.flac
+*.sf2
+
+# ---------- Trained models and checkpoints ----------
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npz
+*.npy
+*.h5
+*.safetensors
+
+# ---------- Generated results (keep small summary tables) ----------
+results/generations/
+results/mutations/mutated_candidates.csv
+results/mutations/batch.csv
+
+# ---------- Listening study (participant data: decide before publishing) ----------
+evaluation/listening_study/ratings.csv
+evaluation/listening_study/choices.csv
+evaluation/listening_study/static/audio/
+
+# ---------- Any other large data file ----------
+*.csv.gz
+*.zip
+*.tar
+*.tar.gz
+*.parquet
